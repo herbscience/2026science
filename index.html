@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[과학 라이브 수업] 기체의 성질 인트로 & 전기 회로와 옴의 법칙</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
+
+    :root {
+      --bg-dark: #070d19;
+      --bg-panel: rgba(16, 27, 48, 0.85);
+      --border-glow: rgba(56, 189, 248, 0.28);
+      --accent-cyan: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --accent-purple: #a78bfa;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.07), transparent 45%),
+        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 50;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 14.28%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #fbbf24);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    }
+
+    /* 상단 학생 로그인 상태 배지 & 설정 버튼 */
+    .top-bar {
+      position: fixed;
+      top: 16px;
+      right: 24px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      z-index: 70;
+    }
+
+    .student-chip {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 0.45rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .student-chip.visible {
+      display: flex;
+    }
+
+    .settings-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--text-sub);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .settings-btn:hover {
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    /* 슬라이드 컨테이너 */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 4.5vh 6vw 11vh 6vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(24px) scale(0.985);
+      transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      font-size: clamp(0.95rem, 1.3vw, 1.25rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      width: fit-content;
+      margin-bottom: 1.2vh;
+    }
+
+    .badge.amber {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--accent-amber);
+      border-color: rgba(251, 191, 36, 0.38);
+    }
+
+    .badge.emerald {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--accent-emerald);
+      border-color: rgba(52, 211, 153, 0.38);
+    }
+
+    .slide-title {
+      font-size: clamp(2rem, 3.6vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 2.5vh;
+      letter-spacing: -0.02em;
+    }
+
+    .highlight-cyan { color: var(--accent-cyan); }
+    .highlight-amber { color: var(--accent-amber); }
+    .highlight-emerald { color: var(--accent-emerald); }
+    .highlight-rose { color: var(--accent-rose); }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 24px;
+      padding: 2.5vh 2.2vw;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    /* =========================================================
+       SLIDE 1: 기체의 성질 모션 그래픽 인트로 + 학생 입장 폼
+       ========================================================= */
+    .gas-intro-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 3vw;
+      align-items: center;
+      height: 100%;
+    }
+
+    .gas-stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 68vh;
+      border-radius: 28px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #112240 0%, #060b16 100%);
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 50px rgba(56, 189, 248, 0.18), inset 0 0 40px rgba(56, 189, 248, 0.12);
+    }
+
+    #gasCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .gas-hud {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .gas-hud-pill {
+      background: rgba(7, 13, 25, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: clamp(0.85rem, 1.05vw, 1rem);
+      font-weight: 700;
+      color: #e0f2fe;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+      animation: pulseAnim 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseAnim {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.5; }
+    }
+
+    .gas-controls {
+      position: absolute;
+      bottom: 18px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      gap: 0.8rem;
+      justify-content: center;
+    }
+
+    .gas-mode-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-sub);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      font-size: clamp(0.85rem, 1.05vw, 1.05rem);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .gas-mode-btn:hover {
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    .gas-mode-btn.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
+    }
+
+    .gas-copy-area {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6vh;
+    }
+
+    .kinetic-title {
+      font-size: clamp(2.1rem, 3.6vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ffffff 10%, #7dd3fc 55%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* 학생 입장 카드 */
+    .entry-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: 22px;
+      padding: 2.2vh 1.8vw;
+      box-shadow: 0 16px 36px rgba(2, 132, 199, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 1.4vh;
+    }
+
+    .entry-card-title {
+      font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+      font-weight: 800;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .entry-fields {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 0.9rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .input-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .styled-input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: rgba(7, 13, 25, 0.85);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .styled-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    .enter-btn {
+      width: 100%;
+      padding: 0.9rem 1.4rem;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.4);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .enter-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.55);
+    }
+
+    .entry-error {
+      color: var(--accent-rose);
+      font-size: 0.95rem;
+      font-weight: 700;
+      min-height: 1.2em;
+    }
+
+    /* =========================================================
+       SLIDE 2: 물리 타이틀 슬라이드
+       ========================================================= */
+    .hero-center {
+      text-align: center;
+      align-items: center;
+    }
+
+    .hero-main-title {
+      font-size: clamp(2.8rem, 5.2vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1.18;
+      margin: 1.5vh 0 2vh 0;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.25rem, 2vw, 1.9rem);
+      color: var(--text-sub);
+      margin-bottom: 4vh;
+      font-weight: 500;
+    }
+
+    .circuit-hero-svg {
+      width: min(760px, 82vw);
+      height: auto;
+      filter: drop-shadow(0 12px 32px rgba(56, 189, 248, 0.2));
+    }
+
+    .electron-flow {
+      stroke-dasharray: 14 18;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -32; }
+    }
+
+    /* =========================================================
+       SLIDE 3: 옴의 법칙 핵심 공식
+       ========================================================= */
+    .formula-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5vw;
+      padding: 3vh 3vw;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.35), rgba(30, 58, 138, 0.45));
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      margin-bottom: 3.5vh;
+      box-shadow: 0 18px 40px rgba(2, 132, 199, 0.2);
+    }
+
+    .formula-text {
+      font-size: clamp(2.2rem, 4.2vw, 4.2rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2vw;
+    }
+
+    .factor-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2vh;
+    }
+
+    .factor-symbol {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      font-size: 2.4rem;
+      font-weight: 900;
+    }
+
+    .factor-name {
+      font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+      font-weight: 800;
+    }
+
+    .factor-unit {
+      font-size: clamp(1rem, 1.35vw, 1.3rem);
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .factor-desc {
+      font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* =========================================================
+       SLIDE 4: 전압과 전류의 비례 관계
+       ========================================================= */
+    .prop-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2.5vw;
+      align-items: stretch;
+    }
+
+    .compare-circuits {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 2vh;
+    }
+
+    .circuit-row {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      padding: 2vh 1.8vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5vw;
+    }
+
+    .circuit-row.boosted {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .meter-pill {
+      padding: 0.6rem 1.2rem;
+      border-radius: 14px;
+      font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .graph-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================================================
+       SLIDE 5: 직렬 연결 vs 병렬 연결
+       ========================================================= */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5vw;
+    }
+
+    .conn-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2vh;
+    }
+
+    .conn-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .conn-title {
+      font-size: clamp(1.7rem, 2.5vw, 2.4rem);
+      font-weight: 900;
+    }
+
+    .conn-point {
+      font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+      font-weight: 800;
+      padding: 1.6vh 1.4vw;
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    .conn-sub {
+      font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+      color: var(--text-sub);
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    /* =========================================================
+       SLIDE 6: 생활 속의 예 (인터랙티브 병렬 스위치)
+       ========================================================= */
+    .home-demo-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2.5vw;
+      align-items: center;
+    }
+
+    .appliances-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5vw;
+    }
+
+    .appliance-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(52, 211, 153, 0.5);
+      border-radius: 22px;
+      padding: 2.4vh 1.2vw;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2vh;
+      box-shadow: 0 0 25px rgba(52, 211, 153, 0.14);
+    }
+
+    .appliance-card.off {
+      border-color: rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.45);
+      box-shadow: none;
+      opacity: 0.65;
+    }
+
+    .appliance-emoji {
+      font-size: clamp(2.6rem, 4vw, 3.8rem);
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
+    .appliance-card:not(.off) .appliance-emoji {
+      filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.7));
+      transform: scale(1.06);
+    }
+
+    .appliance-name {
+      font-size: clamp(1.25rem, 1.7vw, 1.65rem);
+      font-weight: 800;
+    }
+
+    .switch-badge {
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 800;
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--accent-emerald);
+    }
+
+    .appliance-card.off .switch-badge {
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       SLIDE 7: 학생 답안 제출 & 구글 시트 전송 + 정답 공개
+       ========================================================= */
+    .quiz-wrapper {
+      max-width: 1050px;
+      width: 100%;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .quiz-question-box {
+      padding: 3vh 2.8vw;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(16, 27, 48, 0.92), rgba(30, 41, 59, 0.9));
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      margin-bottom: 2.2vh;
+    }
+
+    .quiz-q-text {
+      font-size: clamp(1.8rem, 3.1vw, 3rem);
+      font-weight: 900;
+      line-height: 1.32;
+      margin: 1vh 0 2vh 0;
+    }
+
+    .quiz-given {
+      display: flex;
+      justify-content: center;
+      gap: 1.5vw;
+      flex-wrap: wrap;
+    }
+
+    .given-chip {
+      padding: 0.65rem 1.4rem;
+      border-radius: 14px;
+      font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    /* 학생 답안 입력 및 구글 시트 제출 바 */
+    .quiz-submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5vh;
+    }
+
+    .quiz-answer-input {
+      width: 240px;
+      padding: 0.95rem 1.3rem;
+      border-radius: 16px;
+      border: 2px solid rgba(56, 189, 248, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    .quiz-answer-input:focus {
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+    }
+
+    .submit-sheet-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      padding: 1rem 2.2rem;
+      border-radius: 16px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .submit-sheet-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .submit-sheet-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .reveal-btn {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border: none;
+      padding: 1rem 2.2rem;
+      border-radius: 16px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .reveal-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .sheet-status-msg {
+      font-size: 1.05rem;
+      font-weight: 700;
+      min-height: 1.5em;
+      margin-bottom: 1vh;
+    }
+
+    .answer-box {
+      margin-top: 1.5vh;
+      padding: 2.2vh 2.2vw;
+      border-radius: 22px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 2px solid rgba(52, 211, 153, 0.55);
+      display: none;
+      animation: popAnswer 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .answer-box.shown {
+      display: block;
+    }
+
+    @keyframes popAnswer {
+      from { opacity: 0; transform: scale(0.92) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .answer-main {
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      font-weight: 900;
+      color: var(--accent-emerald);
+      margin-bottom: 0.6vh;
+    }
+
+    .answer-exp {
+      font-size: clamp(1.05rem, 1.5vw, 1.45rem);
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       하단 TV 발표 컨트롤 바
+       ========================================================= */
+    .control-bar {
+      position: fixed;
+      bottom: 2.2vh;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      padding: 0.65rem 1.4rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      backdrop-filter: blur(14px);
+      z-index: 60;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--accent-cyan);
+      color: #070d19;
+      border-color: var(--accent-cyan);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .slide-counter {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .dots-wrap {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.35);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .dot.active {
+      width: 26px;
+      border-radius: 999px;
+      background: var(--accent-cyan);
+    }
+
+    /* =========================================================
+       교사용 Apps Script 웹 앱 URL 설정 모달
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-box {
+      width: min(560px, 92vw);
+      background: #0f172a;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .modal-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+
+    .modal-desc {
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.7rem;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- 우측 상단: 학생 로그인 배지 & 교사용 시트 URL 설정 -->
+  <div class="top-bar">
+    <div class="student-chip" id="studentChip">
+      <span>🎓</span>
+      <span id="studentChipText">1번 홍길동</span>
+    </div>
+    <button class="settings-btn" onclick="openSettingsModal()">⚙️ 시트 연동 설정</button>
+  </div>
+
+  <main class="deck" id="deck">
+
+    <!-- =======================================================
+         SLIDE 1: 기체의 성질 모션 그래픽 인트로 + 학생 번호/이름 입장
+         ======================================================= -->
+    <section class="slide active" data-index="0">
+      <div class="gas-intro-layout">
+        <!-- 모션 그래픽 시뮬레이션 캔버스 -->
+        <div class="gas-stage-wrap">
+          <canvas id="gasCanvas"></canvas>
+          <div class="gas-hud">
+            <div class="gas-hud-pill">
+              <span class="pulse-dot"></span>
+              <span>INTRO · 기체 입자 운동</span>
+            </div>
+            <div class="gas-hud-pill" id="gasStateLabel">상태: 상온 (자유로운 운동)</div>
+          </div>
+          <div class="gas-controls">
+            <button class="gas-mode-btn active" onclick="setGasMode('normal', this)">기본 확산</button>
+            <button class="gas-mode-btn" onclick="setGasMode('heat', this)">🔥 가열 (온도 ↑)</button>
+            <button class="gas-mode-btn" onclick="setGasMode('compress', this)">🗜️ 압축 (부피 ↓)</button>
+          </div>
+        </div>
+
+        <!-- 인트로 타이틀 & 학생 입장 폼 -->
+        <div class="gas-copy-area">
+          <div class="badge">✨ 과학 라이브 수업 · 오프닝 인트로</div>
+          <h1 class="kinetic-title">기체의 성질 &<br />전기 회로와 옴의 법칙</h1>
+          <p style="font-size: clamp(1rem, 1.3vw, 1.25rem); color: var(--text-sub); line-height: 1.5;">
+            끊임없이 움직이는 기체 입자처럼 회로 속 전류도 활발하게 이동합니다. 아래에 <strong class="highlight-cyan">번호와 이름</strong>을 입력하고 수업에 입장하세요!
+          </p>
+
+          <!-- 학생 입장 카드 -->
+          <div class="entry-card">
+            <div class="entry-card-title">🙋‍♂️ 학생 출석 및 퀴즈 연동 입장</div>
+            <div class="entry-fields">
+              <div class="input-group">
+                <label for="studentNumber">출석 번호</label>
+                <input type="number" id="studentNumber" class="styled-input" placeholder="예: 12" min="1" max="99" />
+              </div>
+              <div class="input-group">
+                <label for="studentName">이름</label>
+                <input type="text" id="studentName" class="styled-input" placeholder="예: 김민준" maxlength="20" />
+              </div>
+            </div>
+            <div class="entry-error" id="entryError"></div>
+            <button class="enter-btn" onclick="enterClass()">🚀 번호·이름 등록하고 수업 시작하기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         SLIDE 2: [물리] 전기 회로와 옴의 법칙 타이틀
+         ======================================================= -->
+    <section class="slide hero-center" data-index="1">
+      <div class="badge amber">⚡ 중등·고등 물리 핵심 개념</div>
+      <h1 class="hero-main-title">[물리] 전기 회로와 <span class="highlight-cyan">옴의 법칙</span></h1>
+      <p class="hero-subtitle">전압·전류·저항의 관계부터 직렬·병렬 연결과 우리 집 전기 회로까지</p>
+
+      <svg class="circuit-hero-svg" viewBox="0 0 760 260" fill="none">
+        <rect x="90" y="45" width="580" height="170" rx="28" stroke="#1e293b" stroke-width="14" />
+        <rect x="90" y="45" width="580" height="170" rx="28" stroke="#38bdf8" stroke-width="5" class="electron-flow" />
+
+        <rect x="45" y="92" width="90" height="76" rx="14" fill="#0f172a" stroke="#fbbf24" stroke-width="3" />
+        <line x1="78" y1="112" x2="78" y2="148" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" />
+        <line x1="102" y1="120" x2="102" y2="140" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+        <text x="90" y="192" fill="#fbbf24" font-size="18" font-weight="800" text-anchor="middle">전압 (V)</text>
+
+        <rect x="305" y="20" width="150" height="50" rx="12" fill="#0f172a" stroke="#fb7185" stroke-width="3" />
+        <polyline points="325,45 338,31 354,59 370,31 386,59 402,31 418,59 432,45" stroke="#fb7185" stroke-width="4.5" fill="none" stroke-linejoin="round" />
+        <text x="380" y="92" fill="#fb7185" font-size="18" font-weight="800" text-anchor="middle">저항 (R)</text>
+
+        <circle cx="670" cy="130" r="36" fill="#0f172a" stroke="#34d399" stroke-width="3.5" />
+        <circle cx="670" cy="130" r="18" fill="#34d399" opacity="0.35" />
+        <text x="670" y="136" fill="#34d399" font-size="20" font-weight="900" text-anchor="middle">I</text>
+        <text x="670" y="192" fill="#34d399" font-size="18" font-weight="800" text-anchor="middle">전류 (I)</text>
+      </svg>
+    </section>
+
+    <!-- =======================================================
+         SLIDE 3: 옴의 법칙
+         ======================================================= -->
+    <section class="slide" data-index="2">
+      <div class="badge">핵심 원리 01</div>
+      <h2 class="slide-title">옴의 법칙: <span class="highlight-cyan">전압, 전류, 저항</span>의 관계</h2>
+
+      <div class="formula-banner">
+        <div class="formula-text">
+          <span class="highlight-amber">전압(V)</span> =
+          <span class="highlight-emerald">전류(I)</span> ×
+          <span class="highlight-rose">저항(R)</span>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card factor-card">
+          <div class="factor-symbol" style="background: rgba(251,191,36,0.18); color: #fbbf24;">V</div>
+          <div class="factor-name">전압 (Voltage)</div>
+          <div class="factor-unit">단위: V (볼트)</div>
+          <p class="factor-desc">전류를 흐르게 밀어주는 전기적 압력</p>
+        </div>
+
+        <div class="card factor-card">
+          <div class="factor-symbol" style="background: rgba(52,211,153,0.18); color: #34d399;">I</div>
+          <div class="factor-name">전류 (Current)</div>
+          <div class="factor-unit">단위: A (암페어)</div>
+          <p class="factor-desc">도선을 따라 이동하는 전하의 흐름</p>
+        </div>
+
+        <div class="card factor-card">
+          <div class="factor-symbol" style="background: rgba(251,113,133,0.18); color: #fb7185;">R</div>
+          <div class="factor-name">저항 (Resistance)</div>
+          <div class="factor-unit">단위: Ω (옴)</div>
+          <p class="factor-desc">전류의 흐름을 방해하는 정도</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         SLIDE 4: 전압과 전류의 비례 관계
+         ======================================================= -->
+    <section class="slide" data-index="3">
+      <div class="badge amber">핵심 원리 02</div>
+      <h2 class="slide-title">저항이 일정하면 <span class="highlight-amber">전압 2배 → 전류도 2배</span> (비례)</h2>
+
+      <div class="prop-grid">
+        <div class="card compare-circuits">
+          <div class="circuit-row">
+            <div>
+              <div style="font-size: 1.15rem; color: var(--text-muted); font-weight: 700;">기준 회로 (저항 R 고정)</div>
+              <div style="font-size: 1.7rem; font-weight: 900; margin-top: 4px;">전압 <span class="highlight-cyan">1배</span> 걸었을 때</div>
+            </div>
+            <div style="font-size: 2rem;">➡️</div>
+            <div class="meter-pill" style="background: rgba(56,189,248,0.18); color: #38bdf8;">
+              전류 1배 흐름
+            </div>
+          </div>
+
+          <div class="circuit-row boosted">
+            <div>
+              <div style="font-size: 1.15rem; color: var(--accent-amber); font-weight: 700;">전압을 2배로 높이면?</div>
+              <div style="font-size: 1.7rem; font-weight: 900; margin-top: 4px;">전압 <span class="highlight-amber">2배 (2V)</span> 연결</div>
+            </div>
+            <div style="font-size: 2rem;">⚡➡️</div>
+            <div class="meter-pill" style="background: rgba(251,191,36,0.25); color: #fbbf24;">
+              전류도 2배 (2I) 증가!
+            </div>
+          </div>
+
+          <p style="font-size: clamp(1.1rem, 1.45vw, 1.4rem); color: var(--text-sub); text-align: center; font-weight: 600;">
+            💡 저항(방해)이 같을 때 밀어주는 힘(전압)이 2배가 되면 흐르는 양(전류)도 정확히 2배가 됩니다.
+          </p>
+        </div>
+
+        <div class="card graph-box">
+          <svg viewBox="0 0 340 280" width="100%" style="max-width: 360px;">
+            <line x1="55" y1="230" x2="310" y2="230" stroke="#94a3b8" stroke-width="3" />
+            <line x1="55" y1="230" x2="55" y2="25" stroke="#94a3b8" stroke-width="3" />
+            <line x1="155" y1="230" x2="155" y2="150" stroke="#475569" stroke-dasharray="5 5" stroke-width="2" />
+            <line x1="55" y1="150" x2="155" y2="150" stroke="#475569" stroke-dasharray="5 5" stroke-width="2" />
+            <line x1="255" y1="230" x2="255" y2="70" stroke="#fbbf24" stroke-dasharray="5 5" stroke-width="2" />
+            <line x1="55" y1="70" x2="255" y2="70" stroke="#fbbf24" stroke-dasharray="5 5" stroke-width="2" />
+            <line x1="55" y1="230" x2="285" y2="46" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" />
+            <circle cx="155" cy="150" r="8" fill="#38bdf8" />
+            <circle cx="255" cy="70" r="9" fill="#fbbf24" />
+            <text x="155" y="254" fill="#cbd5e1" font-size="15" font-weight="700" text-anchor="middle">1V</text>
+            <text x="255" y="254" fill="#fbbf24" font-size="16" font-weight="800" text-anchor="middle">2V (2배)</text>
+            <text x="30" y="155" fill="#cbd5e1" font-size="15" font-weight="700" text-anchor="middle">1I</text>
+            <text x="28" y="75" fill="#fbbf24" font-size="16" font-weight="800" text-anchor="middle">2I</text>
+            <text x="295" y="272" fill="#94a3b8" font-size="14" font-weight="700">전압(V)</text>
+            <text x="55" y="16" fill="#94a3b8" font-size="14" font-weight="700" text-anchor="middle">전류(I)</text>
+          </svg>
+          <div style="font-size: 1.2rem; font-weight: 800; color: var(--accent-cyan); margin-top: 0.5vh;">
+            원점을 지나는 직선 = 정비례 그래프
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         SLIDE 5: 직렬 연결 vs 병렬 연결
+         ======================================================= -->
+    <section class="slide" data-index="4">
+      <div class="badge emerald">핵심 원리 03</div>
+      <h2 class="slide-title">회로의 두 가지 연결: <span class="highlight-cyan">직렬</span> vs <span class="highlight-emerald">병렬</span></h2>
+
+      <div class="grid-2">
+        <div class="card conn-card">
+          <div class="conn-header">
+            <span class="conn-title highlight-cyan">1. 직렬 연결</span>
+            <span class="badge">외길 연결</span>
+          </div>
+
+          <svg viewBox="0 0 420 130" width="100%">
+            <rect x="40" y="25" width="340" height="80" rx="16" stroke="#38bdf8" stroke-width="4" fill="none" />
+            <rect x="115" y="11" width="75" height="28" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-width="3" />
+            <text x="152" y="30" fill="#fbbf24" font-size="14" font-weight="800" text-anchor="middle">저항 1</text>
+            <rect x="230" y="11" width="75" height="28" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-width="3" />
+            <text x="267" y="30" fill="#fbbf24" font-size="14" font-weight="800" text-anchor="middle">저항 2</text>
+            <text x="210" y="118" fill="#38bdf8" font-size="15" font-weight="800" text-anchor="middle">I 전체 = I₁ = I₂ (길이 하나!)</text>
+          </svg>
+
+          <div class="conn-point" style="background: rgba(56,189,248,0.16); color: #38bdf8;">
+            “어디서나 전류가 같아요”
+          </div>
+          <p class="conn-sub">한 줄로 이어져 있어 어느 지점을 측정해도 흐르는 전류의 세기가 동일합니다.</p>
+        </div>
+
+        <div class="card conn-card">
+          <div class="conn-header">
+            <span class="conn-title highlight-emerald">2. 병렬 연결</span>
+            <span class="badge emerald">갈래길 연결</span>
+          </div>
+
+          <svg viewBox="0 0 420 130" width="100%">
+            <path d="M 50 65 L 120 65 M 120 28 L 300 28 M 120 102 L 300 102 M 120 28 L 120 102 M 300 28 L 300 102 M 300 65 L 370 65" stroke="#34d399" stroke-width="4" fill="none" />
+            <rect x="170" y="14" width="80" height="28" rx="8" fill="#0f172a" stroke="#fb7185" stroke-width="3" />
+            <text x="210" y="33" fill="#fb7185" font-size="14" font-weight="800" text-anchor="middle">저항 1 (V)</text>
+            <rect x="170" y="88" width="80" height="28" rx="8" fill="#0f172a" stroke="#fb7185" stroke-width="3" />
+            <text x="210" y="107" fill="#fb7185" font-size="14" font-weight="800" text-anchor="middle">저항 2 (V)</text>
+          </svg>
+
+          <div class="conn-point" style="background: rgba(52,211,153,0.16); color: #34d399;">
+            “갈래마다 걸리는 전압이 같아요”
+          </div>
+          <p class="conn-sub">각 갈래가 전원에 직접 연결된 것과 같아 모든 갈래에 동일한 전압이 걸립니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         SLIDE 6: 생활 속의 예 (인터랙티브 병렬 스위치)
+         ======================================================= -->
+    <section class="slide" data-index="5">
+      <div class="badge amber">생활 속 과학 체험</div>
+      <h2 class="slide-title">우리 집 전기 기구는 모두 <span class="highlight-emerald">병렬 연결</span>!</h2>
+
+      <div class="home-demo-layout">
+        <div class="card">
+          <div style="font-size: 1.15rem; color: var(--accent-cyan); font-weight: 700; margin-bottom: 1.8vh;">
+            👆 화면의 전자제품 카드를 직접 눌러 스위치를 껐다 켜 보세요!
+          </div>
+          <div class="appliances-grid">
+            <div class="appliance-card" onclick="toggleAppliance(this)">
+              <div class="appliance-emoji">💡</div>
+              <div class="appliance-name">거실 전등</div>
+              <div class="switch-badge">ON · 220V</div>
+            </div>
+
+            <div class="appliance-card" onclick="toggleAppliance(this)">
+              <div class="appliance-emoji">📺</div>
+              <div class="appliance-name">스마트 TV</div>
+              <div class="switch-badge">ON · 220V</div>
+            </div>
+
+            <div class="appliance-card" onclick="toggleAppliance(this)">
+              <div class="appliance-emoji">❄️</div>
+              <div class="appliance-name">에어컨</div>
+              <div class="switch-badge">ON · 220V</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 2vh; justify-content: center;">
+          <div style="font-size: clamp(1.45rem, 2vw, 1.95rem); font-weight: 900; line-height: 1.4;">
+            “집 안 전기 기구는 <span class="highlight-emerald">병렬</span>이라 하나를 꺼도 나머지는 켜져 있어요”
+          </div>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 1.2vh; font-size: clamp(1.05rem, 1.35vw, 1.3rem); color: var(--text-sub);">
+            <li>✅ 각 방의 전등과 콘센트가 독립된 갈래길로 연결됨</li>
+            <li>✅ 모든 기기에 동일한 정격 전압(220V)이 안정적으로 공급됨</li>
+            <li>✅ 만약 직렬이었다면 전등 하나만 꺼도 집 전체 전기가 끊김</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         SLIDE 7: 확인 퀴즈 제출(구글 시트 전송) & 정답 공개
+         ======================================================= -->
+    <section class="slide" data-index="6">
+      <div class="quiz-wrapper">
+        <div class="badge amber">🎯 오늘의 확인 퀴즈 · 구글 시트 자동 제출</div>
+        <div class="quiz-question-box">
+          <div class="quiz-q-text">
+            저항 <span class="highlight-rose">2Ω</span>에 <span class="highlight-amber">6V</span> 전압을 걸면
+            회로에 흐르는 <span class="highlight-emerald">전류</span>는 몇 A일까요?
+          </div>
+
+          <div class="quiz-given">
+            <div class="given-chip">저항(R) = <span class="highlight-rose">2 Ω</span></div>
+            <div class="given-chip">전압(V) = <span class="highlight-amber">6 V</span></div>
+            <div class="given-chip">공식: <span class="highlight-cyan">I = V ÷ R</span></div>
+          </div>
+        </div>
+
+        <!-- 답안 입력 및 제출 영역 -->
+        <div class="quiz-submit-row">
+          <input type="text" id="quizAnswerInput" class="quiz-answer-input" placeholder="답 입력 (예: 3A)" maxlength="30" />
+          <button class="submit-sheet-btn" id="submitSheetBtn" onclick="submitQuizAnswer()">📤 내 답안 제출하기</button>
+          <button class="reveal-btn" id="revealBtn" onclick="revealAnswer()">✨ 정답 공개</button>
+        </div>
+
+        <div class="sheet-status-msg" id="sheetStatusMsg"></div>
+
+        <div class="answer-box" id="answerBox">
+          <div class="answer-main">정답: 3A (3 암페어)</div>
+          <div class="answer-exp">
+            풀이: 옴의 법칙 <strong>전압(V) = 전류(I) × 저항(R)</strong> 에 따라 &nbsp;→&nbsp; <strong>6V = I × 2Ω</strong> &nbsp;→&nbsp; <strong>I = 6 ÷ 2 = 3A</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 하단 발표 컨트롤 바 -->
+  <nav class="control-bar">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">◀ 이전</button>
+    <div class="dots-wrap" id="dotsWrap"></div>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">다음 ▶</button>
+    <button class="nav-btn" onclick="toggleFullscreen()" title="전체화면 (F)">⛶ TV 전체화면</button>
+  </nav>
+
+  <!-- 교사용 구글 시트(Apps Script Web App URL) 설정 모달 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-title">⚙️ 구글 시트(Apps Script) 연동 설정</div>
+      <div class="modal-desc">
+        배포한 Google Apps Script 웹 앱 URL(<code>https://script.google.com/macros/s/.../exec</code>)을 붙여넣어 저장하면, 학생들이 퀴즈 답안을 제출할 때마다 구글 시트에 한 줄씩 자동 기록됩니다.<br />
+        <span style="color: #7dd3fc;">※ 현재 선생님의 웹 앱 주소가 기본으로 연결되어 있습니다.</span>
+      </div>
+      <div class="input-group">
+        <label for="appsScriptUrlInput">Apps Script 웹 앱 URL</label>
+        <input type="url" id="appsScriptUrlInput" class="styled-input" placeholder="https://script.google.com/macros/s/XXXXX/exec" style="font-size: 0.95rem;" />
+      </div>
+      <div class="modal-actions">
+        <button class="nav-btn" onclick="closeSettingsModal()">닫기</button>
+        <button class="enter-btn" style="width: auto; padding: 0.6rem 1.4rem; font-size: 1rem;" onclick="saveAppsScriptUrl()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       0. 구글 Apps Script 웹 앱 URL & 학생 세션 관리
+       ========================================================= */
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxEVUoPpHG3D1qDffemkIcBK0bo6U3zFo3CH1CFyJHQ8uLNvQVdyLghOWjgQx9UoWldXw/exec";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramUrl = urlParams.get('url');
+    if (paramUrl) {
+      localStorage.setItem('quiz_apps_script_url', paramUrl);
+    }
+
+    let appsScriptUrl = localStorage.getItem('quiz_apps_script_url') || DEFAULT_APPS_SCRIPT_URL;
+    let studentInfo = {
+      number: sessionStorage.getItem('student_number') || '',
+      name: sessionStorage.getItem('student_name') || ''
+    };
+
+    function updateStudentBadge() {
+      const chip = document.getElementById('studentChip');
+      const chipText = document.getElementById('studentChipText');
+      if (studentInfo.number && studentInfo.name) {
+        chipText.textContent = `${studentInfo.number}번 ${studentInfo.name}`;
+        chip.classList.add('visible');
+        document.getElementById('studentNumber').value = studentInfo.number;
+        document.getElementById('studentName').value = studentInfo.name;
+      }
+    }
+
+    function enterClass() {
+      const numVal = document.getElementById('studentNumber').value.trim();
+      const nameVal = document.getElementById('studentName').value.trim();
+      const errEl = document.getElementById('entryError');
+
+      if (!numVal || !nameVal) {
+        errEl.textContent = '⚠️ 출석 번호와 이름을 모두 입력해 주세요!';
+        return;
+      }
+
+      errEl.textContent = '';
+      studentInfo = { number: numVal, name: nameVal };
+      sessionStorage.setItem('student_number', numVal);
+      sessionStorage.setItem('student_name', nameVal);
+      updateStudentBadge();
+      goToSlide(1);
+    }
+
+    function openSettingsModal() {
+      document.getElementById('appsScriptUrlInput').value = appsScriptUrl;
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    function saveAppsScriptUrl() {
+      const val = document.getElementById('appsScriptUrlInput').value.trim();
+      appsScriptUrl = val || DEFAULT_APPS_SCRIPT_URL;
+      localStorage.setItem('quiz_apps_script_url', appsScriptUrl);
+      closeSettingsModal();
+      alert('구글 시트 연동 URL이 저장되었습니다.');
+    }
+
+    /* =========================================================
+       1. 슬라이드 내비게이션 로직
+       ========================================================= */
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentIndex = 0;
+
+    const progressFill = document.getElementById('progressFill');
+    const slideCounter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsWrap = document.getElementById('dotsWrap');
+
+    slides.forEach((_, idx) => {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (idx === 0 ? ' active' : '');
+      dot.onclick = () => goToSlide(idx);
+      dotsWrap.appendChild(dot);
+    });
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      currentIndex = index;
+
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === currentIndex);
+      });
+
+      const dots = dotsWrap.querySelectorAll('.dot');
+      dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
+
+      slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+      progressFill.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === totalSlides - 1;
+    }
+
+    function changeSlide(delta) {
+      goToSlide(currentIndex + delta);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // 입력창 포커스 중에는 슬라이드 단축키 동작 방지
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') {
+        if (e.key === 'Enter' && currentIndex === 0) {
+          enterClass();
+        } else if (e.key === 'Enter' && currentIndex === totalSlides - 1) {
+          submitQuizAnswer();
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        changeSlide(-1);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        changeSlide(1);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    /* =========================================================
+       2. 생활 속 병렬 회로 인터랙티브 스위치
+       ========================================================= */
+    function toggleAppliance(card) {
+      const isOff = card.classList.toggle('off');
+      const badge = card.querySelector('.switch-badge');
+      badge.textContent = isOff ? 'OFF · 0V (단독 차단)' : 'ON · 220V';
+    }
+
+    /* =========================================================
+       3. 퀴즈 답안 구글 시트 전송 & 정답 공개
+       ========================================================= */
+    async function submitQuizAnswer() {
+      const statusEl = document.getElementById('sheetStatusMsg');
+      const submitBtn = document.getElementById('submitSheetBtn');
+      const rawAnswer = document.getElementById('quizAnswerInput').value.trim();
+
+      if (!studentInfo.number || !studentInfo.name) {
+        statusEl.style.color = '#fb7185';
+        statusEl.textContent = '⚠️ 먼저 1번 슬라이드에서 출석 번호와 이름을 입력하고 입장해 주세요!';
+        return;
+      }
+
+      if (!rawAnswer) {
+        statusEl.style.color = '#fb7185';
+        statusEl.textContent = '⚠️ 퀴즈 정답을 입력한 뒤 제출 버튼을 눌러 주세요.';
+        return;
+      }
+
+      // 정답 판정 (3, 3A, 3a, 3 암페어 등 허용)
+      const normalized = rawAnswer.replace(/\s+/g, '').toUpperCase();
+      const isCorrect = (normalized === '3' || normalized === '3A' || normalized === '3암페어');
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ 전송 중...';
+      statusEl.style.color = '#38bdf8';
+      statusEl.textContent = '구글 시트로 답안을 기록하는 중입니다...';
+
+      const payload = {
+        number: studentInfo.number,
+        name: studentInfo.name,
+        question: '저항 2Ω에 6V 전압을 걸면 전류는?',
+        answer: rawAnswer,
+        isCorrect: isCorrect ? 'O (정답)' : 'X (오답)'
+      };
+
+      try {
+        await fetch(appsScriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        statusEl.style.color = '#34d399';
+        statusEl.textContent = `✅ [${studentInfo.number}번 ${studentInfo.name}] 학생의 답안("${rawAnswer}")이 구글 시트에 기록되었습니다!`;
+        submitBtn.textContent = '✅ 제출 완료';
+      } catch (err) {
+        statusEl.style.color = '#fb7185';
+        statusEl.textContent = '❌ 전송 중 오류가 발생했습니다. 네트워크 상태를 확인해 주세요.';
+        submitBtn.disabled = false;
+        submitBtn.textContent = '📤 다시 제출하기';
+      }
+    }
+
+    function revealAnswer() {
+      const answerBox = document.getElementById('answerBox');
+      const revealBtn = document.getElementById('revealBtn');
+      answerBox.classList.add('shown');
+      revealBtn.textContent = '✅ 정답이 공개되었습니다';
+      revealBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+    }
+
+    /* =========================================================
+       4. 슬라이드 1: 기체의 성질 모션 그래픽 애니메이션 엔진
+       ========================================================= */
+    const canvas = document.getElementById('gasCanvas');
+    const ctx = canvas.getContext('2d');
+    const gasStateLabel = document.getElementById('gasStateLabel');
+
+    let gasMode = 'normal';
+    let particles = [];
+    let containerInset = 24;
+    let targetInset = 24;
+
+    function resizeGasCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initParticles() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = rect.width || 640;
+      const h = rect.height || 480;
+      particles = [];
+      const colors = ['#38bdf8', '#7dd3fc', '#34d399', '#fbbf24', '#a78bfa'];
+
+      for (let i = 0; i < 42; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.6 + Math.random() * 1.4;
+        particles.push({
+          x: 60 + Math.random() * (w - 120),
+          y: 70 + Math.random() * (h - 140),
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 6 + Math.random() * 5,
+          color: colors[i % colors.length],
+          trail: []
+        });
+      }
+    }
+
+    function setGasMode(mode, btn) {
+      gasMode = mode;
+      document.querySelectorAll('.gas-mode-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      if (mode === 'normal') {
+        targetInset = 24;
+        gasStateLabel.textContent = '상태: 상온 (자유로운 운동)';
+      } else if (mode === 'heat') {
+        targetInset = 24;
+        gasStateLabel.textContent = '상태: 가열 🔥 (분자 운동 활발!)';
+      } else if (mode === 'compress') {
+        targetInset = 115;
+        gasStateLabel.textContent = '상태: 압축 🗜️ (부피 감소 · 충돌 증가)';
+      }
+    }
+
+    function animateGas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      containerInset += (targetInset - containerInset) * 0.08;
+      const left = containerInset;
+      const right = w - containerInset;
+      const top = 66;
+      const bottom = h - 72;
+
+      ctx.save();
+      ctx.strokeStyle = gasMode === 'heat' ? 'rgba(251, 191, 36, 0.55)' : 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.strokeRect(left, top, right - left, bottom - top);
+      ctx.restore();
+
+      const speedMult = gasMode === 'heat' ? 2.35 : (gasMode === 'compress' ? 1.35 : 1.0);
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 85) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(125, 211, 252, ${(1 - dist / 85) * 0.25})`;
+            ctx.lineWidth = 1.2;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      particles.forEach(p => {
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > (gasMode === 'heat' ? 10 : 6)) p.trail.shift();
+
+        p.x += p.vx * speedMult;
+        p.y += p.vy * speedMult;
+
+        if (p.x - p.r < left) { p.x = left + p.r; p.vx *= -1; }
+        if (p.x + p.r > right) { p.x = right - p.r; p.vx *= -1; }
+        if (p.y - p.r < top) { p.y = top + p.r; p.vy *= -1; }
+        if (p.y + p.r > bottom) { p.y = bottom - p.r; p.vy *= -1; }
+
+        for (let t = 0; t < p.trail.length; t++) {
+          const alpha = (t / p.trail.length) * 0.3;
+          ctx.beginPath();
+          ctx.arc(p.trail[t].x, p.trail[t].y, p.r * (t / p.trail.length) * 0.85, 0, Math.PI * 2);
+          ctx.fillStyle = gasMode === 'heat' ? `rgba(251, 191, 36, ${alpha})` : `rgba(56, 189, 248, ${alpha})`;
+          ctx.fill();
+        }
+
+        const activeColor = gasMode === 'heat' ? '#fbbf24' : p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = activeColor;
+        ctx.shadowColor = activeColor;
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      requestAnimationFrame(animateGas);
+    }
+
+    window.addEventListener('resize', resizeGasCanvas);
+    resizeGasCanvas();
+    initParticles();
+    animateGas();
+    updateStudentBadge();
+    goToSlide(0);
+  </script>
+</body>
+</html>
